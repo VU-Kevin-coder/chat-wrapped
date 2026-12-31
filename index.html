@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Chat Wrapped</title>
+<style>
+:root{
+  --bg:#f3f6f4;
+  --ink:#10261f;
+  --muted:#5b726c;
+  --teal:#087a66;
+  --deep:#065a4b;
+  --card-radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button,input,select{font-family:inherit}
+:focus-visible{outline:3px solid #7c6cf0;outline-offset:2px}
+.hidden{display:none!important}
+
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 90px}
+header{text-align:center;padding:24px 0 6px}
+header h1{margin:0;font-size:clamp(34px,6vw,58px);font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--deep)}
+header p{margin:10px 0 0;color:var(--muted);font-size:15px}
+
+/* Upload */
+.upload{
+  display:block;position:relative;max-width:640px;margin:22px auto 0;
+  padding:36px 22px;text-align:center;cursor:pointer;
+  background:#fff;border:2px dashed #c7dcd5;border-radius:24px;
+  box-shadow:0 10px 30px -22px rgba(8,122,102,.45);
+  transition:border-color .2s,background .2s;
+}
+.upload:hover{border-color:var(--teal);background:#fafdfc}
+.upload.dragover{border-color:var(--teal);background:#eef9f6}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}
+.upload p{margin:6px 0;position:relative}
+.upload .lead{font-size:19px;font-weight:800}
+.upload .how{font-size:13px;color:var(--muted)}
+.file-name{font-weight:700;color:var(--deep);min-height:1.3em;font-size:13.5px}
+.privacy{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
+
+/* Sticky section nav */
+.nav{
+  position:sticky;top:10px;z-index:30;display:flex;gap:4px;width:max-content;max-width:100%;
+  overflow-x:auto;margin:26px auto 0;padding:6px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-radius:999px;box-shadow:0 8px 24px -14px rgba(16,38,31,.28);
+  scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav a{
+  position:relative;z-index:1;padding:8px 15px;font-size:13px;font-weight:700;
+  color:var(--muted);text-decoration:none;white-space:nowrap;border-radius:999px;
+  transition:color .2s,background .2s;
+}
+.nav a.active{color:#fff;background:var(--teal)}
+
+.section{margin-top:40px;scroll-margin-top:76px}
+.section-title{font-size:clamp(20px,3vw,26px);font-weight:900;letter-spacing:-.02em;margin:0 0 14px;color:var(--deep)}
+.card{background:#fff;border-radius:var(--card-radius);padding:20px;margin-bottom:14px;box-shadow:0 8px 24px -22px rgba(16,38,31,.35)}
+.c-lav{background:#ebe6fc}
+.c-peach{background:#fde7d8}
+.c-mint{background:#daf3e6}
+.c-rose{background:#fde0de}
+.c-gold{background:#fef1c7}
+.c-sky{background:#dceef8}
+.c-cream{background:#fff}
+.label{font-size:14px;font-weight:800;margin-bottom:12px}
+
+.reveal{opacity:0;transform:translateY(14px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .4s ease,transform .45s ease}
+
+/* Share tubes/bars */
+.tubes{display:flex;gap:18px;justify-content:flex-start;overflow-x:auto;padding:4px 2px}
+.tube{flex:0 0 96px;text-align:center}
+.tube-glass{
+  position:relative;height:180px;width:72px;margin:0 auto;overflow:hidden;
+  border-radius:18px 18px 24px 24px;background:#f1f5f3;border:2px solid #e1ebe7;
+}
+.tube-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c);transition:height .8s ease}
+.in .tube-fill{height:var(--h)}
+.tube-pct{font-size:22px;font-weight:900;margin-top:8px}
+.tube-name{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tube-count{font-size:11.5px;color:var(--muted)}
+
+.bar-row{display:flex;align-items:center;margin-bottom:10px;font-size:13px}
+.bar-name{width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.bar-track{flex:1;height:14px;background:rgba(255,255,255,.75);border-radius:99px;margin:0 10px;overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:99px;transition:width .8s ease}
+.in .bar-fill{width:var(--w)}
+.bar-val{width:40px;text-align:right;font-weight:800}
+
+.reply-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.reply-card{
+  width:136px;height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:12px;background:rgba(255,255,255,.72);border-radius:50%;
+}
+.reply-card:nth-child(1){width:152px;height:152px}
+.medal{font-size:20px}
+.reply-card .name{font-size:12.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reply-card .val{font-size:21px;font-weight:900}
+
+.big-stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big-stat .num{font-size:48px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.big-stat .sub{font-size:13.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hour-chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin:8px 0 6px}
+.hour-bar{
+  flex:1;min-height:3px;border-radius:6px 6px 2px 2px;
+  background:linear-gradient(#ff9b6b,#e8a11c);
+  transform-origin:bottom;transform:scaleY(0);transition:transform .6s ease;transition-delay:var(--d);
+}
+.in .hour-bar{transform:scaleY(1)}
+.hour-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.hour-note{font-size:13px;margin-top:6px;font-weight:700}
+
+.emoji-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.emoji-item{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,.78);border-radius:999px}
+.emoji-count{font-size:12px;font-weight:800}
+
+/* Media summary pills */
+.media-summary{display:flex;flex-wrap:wrap;gap:10px}
+.media-pill{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:rgba(255,255,255,.78);border-radius:14px;font-size:13px;font-weight:700;
+}
+.media-pill .cnt{font-weight:900;color:var(--deep)}
+
+#longestList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.longest-card{background:#fff;border-radius:var(--card-radius);padding:18px}
+.longest-name{font-size:13.5px;font-weight:800;color:var(--teal);overflow:hidden;text-overflow:ellipsis}
+.longest-words{font-size:34px;font-weight:900;line-height:1.1;margin:2px 0}
+.longest-words span,.longest-date{font-size:12.5px;font-weight:500;color:var(--muted)}
+.longest-date{margin-bottom:8px}
+.preview-text{
+  font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
+  overflow:hidden;background:#f3f6f4;border-radius:14px;padding:10px 14px;
+}
+.clamped .preview-text{max-height:78px}
+.inline-toggle{background:none;border:0;padding:8px 2px 0;color:var(--teal);font-weight:800;cursor:pointer;font-size:13px}
+.inline-toggle:hover{text-decoration:underline}
+
+/* Compact WhatsApp Preview + Default WhatsApp Wallpaper */
+.chat-window,
+.timeline-card{
+  background-color:#efeae2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d5cdc0' stroke-width='1' opacity='0.55'%3E%3Ccircle cx='10' cy='12' r='3'/%3E%3Cpath d='M26 8h8v6h-8zM30 14v4'/%3E%3Cpath d='M48 12c2-2 5-2 7 0s2 5 0 7-5 2-7 0-2-5 0-7z'/%3E%3Cpath d='M10 36h7M13.5 32.5v7'/%3E%3Cpath d='M32 32l3 5-4 1z'/%3E%3Cpath d='M50 38c0-2.5 4-2.5 4 0s-4 2.5-4 0z'/%3E%3Cpath d='M12 54c2-3 5-3 7 0M15.5 52v5'/%3E%3C/g%3E%3C/svg%3E");
+  border-radius:16px;
+  border:1px solid rgba(0,0,0,.07);
+}
+
+/* Story snippets */
+.timeline-card{padding:10px 12px;margin-bottom:8px}
+.timeline-date{
+  background:#fff;color:#54656f;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:8px;display:table;margin:0 auto 8px;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);
+}
+.t-msg{display:flex;margin-bottom:5px}
+.t-msg.right{justify-content:flex-end}
+.t-bubble{
+  width:fit-content;
+  max-width:72%;
+  padding:5px 8px 6px;
+  border-radius:8px;
+  font-size:12.5px;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  background:#fff;
+  box-shadow:0 1px 1px rgba(0,0,0,.06);
+}
+.t-msg.left .t-bubble{border-top-left-radius:2px}
+.t-msg.right .t-bubble{background:#d9fdd3;border-top-right-radius:2px}
+.t-sender{font-size:10.5px;font-weight:800;color:var(--teal);margin-bottom:1px;line-height:1.2}
+
+/* Chat View */
+select{
+  padding:6px 12px;border-radius:99px;border:1px solid #cfd8d4;
+  font-size:12.5px;margin-bottom:8px;background:#fff;color:var(--ink);max-width:100%;
+}
+.chat-window{
+  padding:10px 12px;
+  max-height:360px;
+  overflow-y:auto;
+}
+.date-pill{
+  background:#fff;color:#54656f;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:8px;display:table;margin:8px auto;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);
+}
+.msg{display:flex;margin-bottom:4px}
+.msg.mine{justify-content:flex-end}
+.bubble{
+  width:fit-content;
+  max-width:72%;
+  padding:5px 8px 15px;
+  border-radius:8px;
+  position:relative;
+  font-size:12.5px;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  background:#fff;
+  box-shadow:0 1px 1px rgba(0,0,0,.07);
+}
+.msg.mine .bubble{background:#d9fdd3;border-top-right-radius:2px}
+.msg.theirs .bubble{border-top-left-radius:2px}
+.bubble .sender{font-size:10.5px;font-weight:800;color:var(--teal);margin-bottom:1px;line-height:1.2}
+.bubble .time{position:absolute;right:6px;bottom:2px;font-size:9px;color:#667781}
+.sys{text-align:center;font-size:11px;color:#54656f;margin:4px 0}
+
+/* Media chip inside bubble */
+.media-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,0,0,.05);border-radius:6px;padding:3px 7px;
+  font-size:11.5px;font-weight:700;color:#334b44;margin-bottom:3px;
+}
+.media-chip.vo{background:#d5f0e6;color:#065a4b}
+.media-chip.deleted{background:#f5e1e1;color:#7a2e2e}
+.media-chip.link{background:#e3ecf7;color:#1f4b85}
+.media-caption{display:block;margin-top:2px}
+
+/* AI Section */
+.ai-setup{background:#fff;border-radius:var(--card-radius);padding:20px;margin-bottom:14px;box-shadow:0 8px 24px -22px rgba(16,38,31,.35)}
+.ai-setup input,.ask-row input{
+  width:100%;padding:11px 16px;border-radius:99px;border:1px solid #cfd8d4;
+  background:#fff;color:var(--ink);font-size:13.5px;
+}
+.ai-setup input{margin-bottom:10px}
+.ai-setup button,.ask-row button{
+  background:var(--teal);color:#fff;border:0;padding:10px 22px;border-radius:99px;
+  font-weight:800;cursor:pointer;font-size:13.5px;transition:background .2s;
+}
+.ai-setup button:hover,.ask-row button:hover{background:var(--deep)}
+button:disabled{opacity:.6;cursor:wait}
+.ai-note{font-size:12px;color:var(--muted);margin-top:8px}
+.ai-loading{text-align:center;padding:12px;font-weight:700}
+.ai-error{background:#ffd5d2;color:#6b1712;border-radius:16px;padding:14px;font-size:13.5px}
+
+.ai-hero{background:#ebe6fc;border-radius:22px;padding:22px;margin-bottom:14px}
+.ai-badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ai-badge{background:#fff;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.ai-hero-title{font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.2;margin:0 0 8px}
+.ai-hero-body{font-size:14px;line-height:1.55;margin:0}
+.ai-hero-box{background:rgba(255,255,255,.72);border-radius:16px;padding:12px 14px;margin-top:10px}
+.ai-hero-box .k{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:3px}
+.ai-hero-box .v{font-size:14.5px;font-weight:800;margin-bottom:3px}
+.ai-hero-box .sub{font-size:13px;line-height:1.45}
+.ai-card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;font-size:13.5px}
+.ai-item{padding:10px 0;border-bottom:1px solid rgba(16,38,31,.1)}
+.ai-item:last-child{border-bottom:0;padding-bottom:0}
+.ai-item-title{font-size:13.5px;font-weight:800;margin-bottom:3px}
+.ai-item-body{font-size:13.5px;line-height:1.5}
+.ai-quote{background:rgba(255,255,255,.78);padding:8px 12px;border-radius:12px 12px 12px 3px;font-size:13px;margin:6px 0;font-style:italic}
+
+.ai-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:14px}
+.ai-workspace:has(.ask-panel:not(.hidden)){grid-template-columns:minmax(0,1fr) 390px}
+.ask-panel{
+  background:#fff;border-radius:var(--card-radius);padding:16px;display:flex;flex-direction:column;
+  height:620px;position:sticky;top:76px;box-shadow:0 8px 24px -22px rgba(16,38,31,.35);
+}
+@media(max-width:920px){
+  .ai-workspace:has(.ask-panel:not(.hidden)){grid-template-columns:minmax(0,1fr)}
+  .ask-panel{position:static;height:520px}
+}
+.ask-panel-header{font-weight:900;color:var(--deep);margin-bottom:10px;font-size:14px}
+.qa-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;margin-bottom:10px}
+.qa-empty{font-size:13px;color:var(--muted);text-align:center;margin:auto;padding:20px}
+.qa-user,.qa-ai{padding:10px 13px;font-size:13px;line-height:1.45;flex-shrink:0;overflow-wrap:anywhere}
+.qa-user{align-self:flex-end;background:#d9fdd3;border-radius:14px 14px 4px 14px;max-width:88%}
+.qa-ai{align-self:flex-start;background:#f3f6f4;border-radius:14px 14px 14px 4px;max-width:95%}
+.qa-ai p{margin:0 0 8px}.qa-ai p:last-child{margin-bottom:0}
+.qa-ai ul{margin:4px 0 8px 18px;padding:0}.qa-ai li{margin-bottom:4px}
+.qa-ai code{background:rgba(0,0,0,.06);padding:1px 4px;border-radius:4px;font-size:12px}
+.typing{display:flex;gap:4px;padding:4px}
+.typing b{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 1.2s infinite}
+.typing b:nth-child(2){animation-delay:.2s}.typing b:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{
+  background:#f3f6f4;border:1px solid #dce6e2;padding:6px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.chip:hover{background:#e5f0ec}
+.ask-row{display:flex;gap:8px}.ask-row input{min-width:0;flex:1}
+
+@media(max-width:520px){.two-col{gap:10px}.big-stat .num{font-size:38px}.card{padding:16px}.hour-chart{gap:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Chat Wrapped</h1>
+    <p>Private, in-browser WhatsApp chat analysis</p>
+  </header>
+
+  <label class="upload" id="dropZone">
+    <input type="file" id="fileInput" accept=".txt">
+    <p class="lead">Drop your WhatsApp export here</p>
+    <p>or click to choose the .txt file</p>
+    <p class="how">WhatsApp → chat → ⋮ → More → Export chat → Without media</p>
+    <p class="file-name" id="fileName" aria-live="polite"></p>
+  </label>
+  <p class="privacy">🔒 Parsed locally. Nothing leaves this device until you opt into AI.</p>
+
+  <div id="results" class="hidden">
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#s-share">Share</a>
+      <a href="#s-rhythm">Rhythm</a>
+      <a href="#s-media">Media</a>
+      <a href="#s-emoji">Emojis</a>
+      <a href="#s-long">Longest</a>
+      <a href="#s-story">Story</a>
+      <a href="#s-chat">Chat</a>
+      <a href="#s-ai">AI read</a>
+    </nav>
+
+    <div class="section" id="s-share">
+      <div class="section-title">Share of messages</div>
+      <div class="card c-cream"><div class="tubes" id="tubes"></div></div>
+      <div class="card c-rose">
+        <div class="label">Who starts the conversation</div>
+        <div id="startsBars"></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-rhythm">
+      <div class="section-title">Your rhythm</div>
+      <div class="card c-lav">
+        <div class="label">Median reply time</div>
+        <div class="reply-grid" id="replyGrid"></div>
+      </div>
+      <div class="card c-peach">
+        <div class="label">Record day</div>
+        <div class="big-stat"><div class="num" id="recordNum">—</div><div class="sub" id="recordSub"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card c-mint"><div class="label">Streak</div><div class="big-stat"><div class="num" id="streakNum">—</div><div class="sub">days</div></div></div>
+        <div class="card c-rose"><div class="label">Longest silence</div><div class="big-stat"><div class="num" id="silenceNum">—</div><div class="sub">days</div></div></div>
+      </div>
+      <div class="card c-gold">
+        <div class="label">By hour</div>
+        <div class="hour-chart" id="hourChart"></div>
+        <div class="hour-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+        <div class="hour-note" id="hourNote"></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-media">
+      <div class="section-title">Media & special messages</div>
+      <div class="card c-cream">
+        <div class="media-summary" id="mediaSummary"></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-emoji">
+      <div class="section-title">Most used emojis</div>
+      <div class="card c-sky">
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-long">
+      <div class="section-title">The longest messages</div>
+      <div id="longestList"></div>
+    </div>
+
+    <div class="section" id="s-story">
+      <div class="section-title">It all started here</div>
+      <div class="timeline-card" id="startCard"></div>
+      <div class="section-title" style="margin-top:20px">And for now, it ends here</div>
+      <div class="timeline-card" id="endCard"></div>
+    </div>
+
+    <div class="section" id="s-chat">
+      <div class="section-title">Chat view</div>
+      <label for="viewAs" style="font-size:13px">View as: </label>
+      <select id="viewAs"></select>
+      <div class="chat-window" id="chatWindow"></div>
+    </div>
+
+    <div class="section" id="s-ai">
+      <div class="section-title">AI deep read</div>
+      <div class="ai-setup">
+        <p style="margin:0 0 10px;font-size:13px;color:#444">
+          Get a relationship/gender/vibe read, turning points, fumbled moments, and then <strong>ask follow-up questions</strong>.
+          <strong>Clicking run sends a compressed sample of the chat to Google Gemini.</strong>
+        </p>
+        <input type="password" id="apiKey" aria-label="Gemini API key" autocomplete="off" placeholder="Paste your Gemini API key">
+        <button id="aiBtn">Run AI Deep Read</button>
+        <div class="ai-note">Free-tier friendly. Nothing is sent until you click.</div>
+      </div>
+
+      <div class="ai-workspace">
+        <div id="aiOutput"></div>
+
+        <div id="askSection" class="ask-panel hidden">
+          <div class="ask-panel-header">💬 Ask the AI about this chat</div>
+          <div class="qa-list" id="qaList">
+            <div class="qa-empty" id="qaEmpty">Tap a suggestion or type a question below.</div>
+          </div>
+          <div class="chip-row">
+            <button class="chip" data-q="Are these two people just friends, or is there hidden romantic tension?">Romantic tension?</button>
+            <button class="chip" data-q="What is the likely gender and age peer group of each sender, based on names and slang? Be honest about uncertainty.">Genders & peers?</button>
+            <button class="chip" data-q="Who is carrying this friendship or conversation more, and who seems checked out?">Who's carrying?</button>
+            <button class="chip" data-q="Was anyone being ignored or brushed off? Point to specific patterns or lines.">Was someone ignored?</button>
+            <button class="chip" data-q="Give me a fun 2-sentence vibe rating of this chat.">Vibe rating</button>
+          </div>
+          <div class="ask-row">
+            <input type="text" id="askInput" placeholder="Ask something...">
+            <button id="askBtn">Ask</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LINE_RE = /^\[?(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?\s*(?:-\s*)?(.*)$/;
+
+function parseChat(text) {
+  const lines = text.replace(/[\u200E\u200F\uFEFF]/g,'').split(/\r?\n/);
+  let dayFirst = true;
+  for (const l of lines) {
+    const d = l.match(LINE_RE); if (!d) continue;
+    const [a,b] = d[1].split(/[\/.\-]/).map(Number);
+    if (a > 12) break;
+    if (b > 12) { dayFirst = false; break; }
+  }
+  const messages = [];
+  for (const raw of lines) {
+    if (!raw.trim()) continue;
+    const m = raw.match(LINE_RE);
+    if (!m) {
+      if (messages.length && messages[messages.length-1].type === 'msg') {
+        messages[messages.length-1].text += '\n' + raw;
+      }
+      continue;
+    }
+    const [, dateStr, timeStr, rest] = m;
+    const ts = parseTimestamp(dateStr, timeStr, dayFirst);
+    const colonIdx = rest.indexOf(': ');
+    if (colonIdx === -1) {
+      messages.push({ type: 'sys', text: rest.trim(), ts });
+    } else {
+      messages.push({ type: 'msg', sender: rest.slice(0, colonIdx).trim(), text: rest.slice(colonIdx + 2), ts });
+    }
+  }
+  return messages;
+}
+
+function parseTimestamp(dateStr, timeStr, dayFirst) {
+  const [a,b,c] = dateStr.split(/[\/.\-]/).map(Number);
+  const year = c < 100 ? (c < 70 ? 2000+c : 1900+c) : c;
+  const day = dayFirst ? a : b, month = dayFirst ? b : a;
+  const t = timeStr.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([APap])?/);
+  let h = Number(t[1]);
+  if (t[4]) h = (h % 12) + (t[4].toLowerCase() === 'p' ? 12 : 0);
+  return new Date(year, month-1, day, h, Number(t[2]), Number(t[3]||0));
+}
+
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function formatDateLong(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
+function median(arr){if(!arr.length)return null;const s=arr.slice().sort((a,b)=>a-b);const mid=Math.floor(s.length/2);return s.length%2?s[mid]:(s[mid-1]+s[mid])/2;}
+function fmtDur(mins){if(mins==null)return '—';if(mins<1)return Math.max(1,Math.round(mins*60))+'s';if(mins<60)return Math.round(mins)+'m';if(mins<1440)return (mins/60).toFixed(1)+'h';return (mins/1440).toFixed(1)+'d';}
+const PALETTE=['#087a66','#3f7fd8','#8b5cf6','#f59e0b','#ef4444','#14b8a6','#ec4899'];
+function colorFor(i){return PALETTE[i%PALETTE.length];}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)/gu;
+function extractEmojis(text) {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const out = [];
+    for (const { segment } of seg.segment(text)) {
+      if (/\p{Extended_Pictographic}/u.test(segment)) out.push(segment);
+    }
+    return out;
+  }
+  return text.match(EMOJI_RE) || [];
+}
+
+/* ---------- Media & special message classifier ---------- */
+const LINK_RE = /https?:\/\/[^\s]+/i;
+
+function classifyMessage(text) {
+  const raw = (text || '').trim();
+  const lower = raw.toLowerCase();
+  const isViewOnce = /view\s*once/i.test(lower);
+
+  // Deleted
+  if (/^(this message was deleted|you deleted this message|message deleted)$/i.test(lower)) {
+    return { kind: 'deleted', label: 'Deleted message', icon: '🚫', viewOnce: false, caption: '' };
+  }
+
+  // Media placeholders
+  const patterns = [
+    { re: /<media omitted>|image omitted/i, kind: 'image', label: 'Photo', icon: '📷' },
+    { re: /video omitted/i, kind: 'video', label: 'Video', icon: '🎥' },
+    { re: /audio omitted|voice note omitted/i, kind: 'audio', label: 'Voice note', icon: '🎤' },
+    { re: /sticker omitted/i, kind: 'sticker', label: 'Sticker', icon: '🎨' },
+    { re: /gif omitted/i, kind: 'gif', label: 'GIF', icon: '🎞️' },
+    { re: /document omitted/i, kind: 'document', label: 'Document', icon: '📄' },
+    { re: /contact card omitted/i, kind: 'contact', label: 'Contact card', icon: '👤' },
+    { re: /location:|live location/i, kind: 'location', label: 'Location', icon: '📍' },
+  ];
+
+  for (const p of patterns) {
+    if (p.re.test(lower)) {
+      // Capture any caption after the placeholder on same/next line
+      const idx = lower.search(p.re);
+      let caption = '';
+      // try to strip the matched placeholder phrase
+      caption = raw.replace(p.re, '').replace(/^[\s\-–—:]+/, '').trim();
+      if (/^<media omitted>$/i.test(raw)) caption = '';
+      return {
+        kind: p.kind,
+        label: p.label,
+        icon: p.icon,
+        viewOnce: isViewOnce || /view once/i.test(raw),
+        caption
+      };
+    }
+  }
+
+  // Pure view once placeholder (when export just says "View once photo/video")
+  if (/^view\s*once\s*(photo|image|video|message)?$/i.test(lower)) {
+    const isVid = /video/i.test(lower);
+    return {
+      kind: isVid ? 'video' : 'image',
+      label: isVid ? 'Video' : 'Photo',
+      icon: isVid ? '🎥' : '📷',
+      viewOnce: true,
+      caption: ''
+    };
+  }
+
+  // Link-only message
+  const linkMatch = raw.match(LINK_RE);
+  if (linkMatch && raw.replace(linkMatch[0], '').trim().length < 3) {
+    let domain = '';
+    try { domain = new URL(linkMatch[0]).hostname.replace(/^www\./,''); } catch {}
+    return { kind: 'link', label: domain || 'Link', icon: '🔗', viewOnce: false, caption: '' };
+  }
+
+  return null; // normal text
+}
+
+function renderMessageBody(text, isStory=false) {
+  const cls = classifyMessage(text);
+  const safeText = esc(text).replace(/\n/g, '<br>');
+  if (!cls) return safeText;
+
+  const voBadge = cls.viewOnce ? '<span class="media-chip vo">👁️ View once</span>' : '';
+  const chipClass = cls.kind === 'deleted' ? 'media-chip deleted' : cls.kind === 'link' ? 'media-chip link' : 'media-chip';
+  const chip = `<span class="${chipClass}">${cls.icon} ${esc(cls.label)}</span>${voBadge}`;
+  const caption = cls.caption ? `<span class="media-caption">${esc(cls.caption).replace(/\n/g,'<br>')}</span>` : '';
+  return `${chip}${caption}`;
+}
+
+function computeStats(messages) {
+  const msgs = messages.filter(m => m.type === 'msg');
+  const senders = [...new Set(msgs.map(m => m.sender))];
+  const counts = {}; senders.forEach(s=>counts[s]=0); msgs.forEach(m=>counts[m.sender]++);
+
+  const replyTimes = {}; senders.forEach(s=>replyTimes[s]=[]);
+  for (let i=1;i<msgs.length;i++){
+    if (msgs[i].sender !== msgs[i-1].sender){
+      const diffMin = (msgs[i].ts - msgs[i-1].ts)/60000;
+      if (diffMin>=0 && diffMin<60*24*7) replyTimes[msgs[i].sender].push(diffMin);
+    }
+  }
+  const medianReply={}; senders.forEach(s=>medianReply[s]=median(replyTimes[s]));
+
+  const starts={}; senders.forEach(s=>starts[s]=0);
+  for (let i=0;i<msgs.length;i++){
+    if (i===0 || (msgs[i].ts - msgs[i-1].ts) > 6*3600*1000) starts[msgs[i].sender]++;
+  }
+
+  const perDay={}; msgs.forEach(m=>{const k=dayKey(m.ts);perDay[k]=(perDay[k]||0)+1;});
+  let recordKey=null,recordCount=0;
+  for (const [k,v] of Object.entries(perDay)) if(v>recordCount){recordCount=v;recordKey=k;}
+
+  const activeDays=Object.keys(perDay).sort();
+  let longestStreak=0,curStreak=0,prevDay=null;
+  for(const k of activeDays){const d=new Date(k+'T00:00:00');if(prevDay&&(d-prevDay)===86400000)curStreak++;else curStreak=1;if(curStreak>longestStreak)longestStreak=curStreak;prevDay=d;}
+  let longestSilence=0;
+  for(let i=1;i<activeDays.length;i++){const diff=(new Date(activeDays[i]+'T00:00:00')-new Date(activeDays[i-1]+'T00:00:00'))/86400000;if(diff>longestSilence)longestSilence=diff;}
+  if(longestSilence>0)longestSilence-=1;
+
+  const hours=Array(24).fill(0); msgs.forEach(m=>hours[m.ts.getHours()]++);
+  const after10=hours[22]+hours[23];
+  const peakHour=hours.indexOf(Math.max(...hours));
+
+  const longest = msgs.slice().sort((a,b)=>b.text.length-a.text.length).slice(0,5);
+
+  const emojiCount={};
+  msgs.forEach(m=>{ extractEmojis(m.text).forEach(e=>emojiCount[e]=(emojiCount[e]||0)+1); });
+  const topEmojis = Object.entries(emojiCount).sort((a,b)=>b[1]-a[1]).slice(0,16);
+
+  // Media stats
+  const mediaCounts = { image:0, video:0, audio:0, sticker:0, gif:0, document:0, contact:0, location:0, link:0, deleted:0, viewOnce:0 };
+  msgs.forEach(m=>{
+    const cls = classifyMessage(m.text);
+    if (cls) {
+      if (mediaCounts[cls.kind] !== undefined) mediaCounts[cls.kind]++;
+      if (cls.viewOnce) mediaCounts.viewOnce++;
+    }
+  });
+
+  const startSnip = msgs.slice(0, Math.min(5, msgs.length));
+  const endSnip = msgs.slice(Math.max(0, msgs.length-5));
+
+  return { msgs, senders, counts, medianReply, starts, recordKey, recordCount, longestStreak, longestSilence, hours, totalMsgs:msgs.length, after10, peakHour, longest, topEmojis, mediaCounts, startSnip, endSnip, firstTs:msgs[0]?.ts, lastTs:msgs[msgs.length-1]?.ts };
+}
+
+function render(messages, stats) {
+  document.getElementById('results').classList.remove('hidden');
+  const total = stats.totalMsgs || 1;
+  const sortedSenders = stats.senders.slice().sort((a,b)=>stats.counts[b]-stats.counts[a]);
+
+  const shown = sortedSenders.slice(0,7);
+  const topShare = stats.counts[shown[0]] / total || 1;
+  document.getElementById('tubes').innerHTML = shown.map((s,i)=>{
+    const share=stats.counts[s]/total;
+    return `<div class="tube"><div class="tube-glass"><div class="tube-fill" style="--c:${colorFor(i)};--h:${(10+share/topShare*80).toFixed(1)}%"></div></div><div class="tube-pct" data-count="${Math.round(share*100)}" data-suffix="%">${Math.round(share*100)}%</div><div class="tube-name" title="${esc(s)}">${esc(s)}</div><div class="tube-count">${stats.counts[s]} messages</div></div>`;
+  }).join('');
+
+  const startTotal=Object.values(stats.starts).reduce((a,b)=>a+b,0)||1;
+  const maxStart=Math.max(...Object.values(stats.starts),1);
+  document.getElementById('startsBars').innerHTML = sortedSenders.map((s,i)=>{
+    const pct=(stats.starts[s]/startTotal*100).toFixed(0);
+    return `<div class="bar-row"><div class="bar-name">${esc(s)}</div><div class="bar-track"><div class="bar-fill" style="--w:${(stats.starts[s]/maxStart*100).toFixed(1)}%;background-color:${colorFor(i)}"></div></div><div class="bar-val">${pct}%</div></div>`;
+  }).join('');
+
+  const replied=sortedSenders.filter(s=>stats.medianReply[s]!=null).sort((a,b)=>stats.medianReply[a]-stats.medianReply[b]);
+  document.getElementById('replyGrid').innerHTML=replied.slice(0,3).map((s,idx)=>{
+    const medal=['🥇','🥈','🥉'][idx];
+    return `<div class="reply-card"><div class="medal">${medal}</div><div class="name">${esc(s)}</div><div class="val">${fmtDur(stats.medianReply[s])}</div></div>`;
+  }).join('');
+
+  if(stats.recordKey){
+    const d=new Date(stats.recordKey+'T00:00:00');
+    document.getElementById('recordNum').dataset.count=stats.recordCount;
+    document.getElementById('recordNum').textContent=stats.recordCount;
+    document.getElementById('recordSub').textContent=`messages on ${formatDateLong(d)}`;
+  }
+  document.getElementById('streakNum').dataset.count=stats.longestStreak;
+  document.getElementById('streakNum').textContent=stats.longestStreak;
+  document.getElementById('silenceNum').dataset.count=stats.longestSilence;
+  document.getElementById('silenceNum').textContent=stats.longestSilence;
+
+  const maxHour=Math.max(...stats.hours,1);
+  document.getElementById('hourChart').innerHTML=stats.hours.map((v,h)=>{
+    const height=Math.max(2,(v/maxHour)*100);
+    return `<div class="hour-bar" style="height:${height}%;--d:${h*20}ms" title="${h}:00 — ${v} msgs"></div>`;
+  }).join('');
+  document.getElementById('hourNote').textContent=`${Math.round(stats.after10/total*100)}% after 10pm · peak at ${String(stats.peakHour).padStart(2,'0')}:00`;
+
+  // Media Summary
+  const mc = stats.mediaCounts;
+  const mediaMeta = [
+    ['viewOnce','👁️','View once'],
+    ['image','📷','Photos'],
+    ['video','🎥','Videos'],
+    ['audio','🎤','Voice notes'],
+    ['sticker','🎨','Stickers'],
+    ['gif','🎞️','GIFs'],
+    ['document','📄','Documents'],
+    ['link','🔗','Links'],
+    ['deleted','🚫','Deleted'],
+    ['location','📍','Locations'],
+    ['contact','👤','Contacts'],
+  ];
+  const activeMedia = mediaMeta.filter(([k]) => mc[k] > 0);
+  document.getElementById('mediaSummary').innerHTML = activeMedia.length
+    ? activeMedia.map(([k,icon,label])=>`<div class="media-pill"><span>${icon}</span><span>${label}</span><span class="cnt">${mc[k]}</span></div>`).join('')
+    : '<div style="font-size:13px;color:var(--muted)">No media placeholders or special messages detected in this export.</div>';
+
+  const emojiGrid=document.getElementById('emojiGrid');
+  if(stats.topEmojis.length){
+    const maxE=stats.topEmojis[0][1];
+    emojiGrid.innerHTML=stats.topEmojis.map(([e,c])=>{
+      const scale=1+(c/maxE)*1.1;
+      return `<div class="emoji-item" title="${c} times"><span style="font-size:${(19*scale).toFixed(0)}px">${e}</span><span class="emoji-count">×${c}</span></div>`;
+    }).join('');
+  } else {
+    emojiGrid.innerHTML='<span style="font-size:13px;color:#444">No emojis found</span>';
+  }
+
+  const LONG_THRESHOLD = 180;
+  document.getElementById('longestList').innerHTML = stats.longest.map((m,idx)=>{
+    const words=m.text.trim().split(/\s+/).length;
+    const isLong = m.text.length > LONG_THRESHOLD;
+    return `<div class="longest-card"><div class="longest-name">${esc(m.sender)}</div><div class="longest-words">${words} <span>words</span></div><div class="longest-date">${formatDateLong(m.ts)}</div><div class="longest-preview ${isLong?'clamped':''}" id="preview-${idx}"><div class="preview-text">${esc(m.text)}</div>${isLong?`<button type="button" class="inline-toggle" id="btn-${idx}" aria-expanded="false" onclick="toggleReadMore(${idx})">Read more</button>`:''}</div></div>`;
+  }).join('');
+
+  renderSnippet('startCard', stats.startSnip);
+  renderSnippet('endCard', stats.endSnip);
+
+  const viewAs=document.getElementById('viewAs');
+  viewAs.innerHTML=stats.senders.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  viewAs.onchange=()=>renderChat(stats.msgs, viewAs.value);
+  renderChat(stats.msgs, stats.senders[0]);
+
+  window.__lastChat = { messages, stats };
+  window.__aiContext = null;
+  window.__aiSummary = null;
+  document.getElementById('askSection').classList.add('hidden');
+  document.getElementById('qaList').innerHTML = `<div class="qa-empty" id="qaEmpty">Tap a suggestion or type a question below.</div>`;
+  document.getElementById('aiOutput').innerHTML = '';
+  animateResults();
+}
+
+window.toggleReadMore = function(idx) {
+  const box = document.getElementById(`preview-${idx}`);
+  const btn = document.getElementById(`btn-${idx}`);
+  const text = box.querySelector('.preview-text');
+  const opening = box.classList.contains('clamped');
+  if (opening) {
+    box.classList.remove('clamped');
+    text.style.maxHeight = '78px'; void text.offsetHeight;
+    text.style.maxHeight = text.scrollHeight + 10 + 'px';
+  } else {
+    text.style.maxHeight = text.scrollHeight + 10 + 'px'; void text.offsetHeight;
+    box.classList.add('clamped'); text.style.maxHeight = '';
+  }
+  btn.textContent = opening ? 'Show less' : 'Read more';
+  btn.setAttribute('aria-expanded', opening);
+};
+
+function renderSnippet(id, msgs) {
+  if(!msgs.length)return;
+  const dateStr=formatDateLong(msgs[0].ts);
+  const html=msgs.map((m)=>{
+    const mine=m.sender!==msgs[0].sender;
+    const senderHtml = !mine ? `<div class="t-sender">${esc(m.sender)}</div>` : '';
+    const bodyHtml = renderMessageBody(m.text, true);
+    return `<div class="t-msg ${mine?'right':'left'}"><div class="t-bubble">${senderHtml}${bodyHtml}</div></div>`;
+  }).join('');
+  document.getElementById(id).innerHTML=`<div class="timeline-date">${dateStr}</div>${html}`;
+}
+
+function renderChat(messages, viewAsSender) {
+  const win=document.getElementById('chatWindow'); let lastDay=null; const html=[];
+  for(const m of messages){
+    const dk=dayKey(m.ts);
+    if(dk!==lastDay){html.push(`<div class="date-pill">${formatDateLong(m.ts)}</div>`);lastDay=dk;}
+    if(m.type==='sys'){html.push(`<div class="sys">${esc(m.text)}</div>`);continue;}
+    const mine=m.sender===viewAsSender;
+    const time=m.ts.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const senderHtml = !mine ? `<div class="sender">${esc(m.sender)}</div>` : '';
+    const bodyHtml = renderMessageBody(m.text, false);
+    html.push(`<div class="msg ${mine?'mine':'theirs'}"><div class="bubble">${senderHtml}${bodyHtml}<span class="time">${time}</span></div></div>`);
+  }
+  win.innerHTML=html.join('');
+  win.scrollTop=win.scrollHeight;
+}
+
+function buildAIContext(stats) {
+  const msgs = stats.msgs;
+  const sample = [];
+  const seen = new Set();
+  const add = (m, idx) => { if (!seen.has(idx)) { seen.add(idx); sample.push({ idx, t: m.ts.toISOString(), s: m.sender, x: m.text.slice(0, 500) }); } };
+  for (let i = 0; i < Math.min(35, msgs.length); i++) add(msgs[i], i);
+  const mid = Math.floor(msgs.length/2);
+  for (let i = Math.max(0, mid-15); i < Math.min(msgs.length, mid+15); i++) add(msgs[i], i);
+  for (let i = Math.max(0, msgs.length-35); i < msgs.length; i++) add(msgs[i], i);
+
+  return {
+    statsSummary: {
+      totalMessages: stats.totalMsgs,
+      senders: stats.senders,
+      messageCounts: stats.counts,
+      medianReplyMins: stats.medianReply,
+      conversationStarts: stats.starts,
+      recordDay: stats.recordKey,
+      recordDayCount: stats.recordCount,
+      longestStreakDays: stats.longestStreak,
+      longestSilenceDays: stats.longestSilence,
+      peakHour: stats.peakHour,
+      after10pmPercent: Math.round(stats.after10 / (stats.totalMsgs||1) * 100),
+      topEmojis: stats.topEmojis.slice(0, 10),
+      mediaCounts: stats.mediaCounts,
+    },
+    sampleMessages: sample.sort((a,b)=>a.idx-b.idx),
+  };
+}
+
+const SYSTEM_RULES = `You are a sharp, emotionally perceptive chat analyst.
+Read between the lines: use timestamps, reply gaps, initiation patterns, message lengths, emojis, and slang.
+Infer relationship dynamics, possible gender/peer vibe, and hidden feelings where signals exist, but never use meta-language like "with uncertainty stated" — just naturally say "likely" or "possibly" and explain the signals.
+Be specific, honest, witty when appropriate, and never generic.`;
+
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    relationship_read: {
+      type: "OBJECT",
+      properties: {
+        dynamic_label: { type: "STRING" },
+        dynamic_explanation: { type: "STRING" },
+        gender_peer_read: { type: "STRING" },
+        gender_peer_signals: { type: "STRING" },
+        romantic_tension_level: { type: "STRING" },
+        romantic_tension_evidence: { type: "STRING" }
+      },
+      required: ["dynamic_label", "dynamic_explanation", "gender_peer_read", "gender_peer_signals", "romantic_tension_level", "romantic_tension_evidence"]
+    },
+    overall_dynamic: { type: "STRING" },
+    turning_points: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          date: { type: "STRING" },
+          who: { type: "STRING" },
+          what_happened: { type: "STRING" }
+        },
+        required: ["date", "who", "what_happened"]
+      }
+    },
+    fumbles: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          sender: { type: "STRING" },
+          quote: { type: "STRING" },
+          why_it_missed: { type: "STRING" }
+        },
+        required: ["sender", "quote", "why_it_missed"]
+      }
+    },
+    felt_ignored: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          sender: { type: "STRING" },
+          evidence: { type: "STRING" }
+        },
+        required: ["sender", "evidence"]
+      }
+    },
+    advice: { type: "STRING" }
+  },
+  required: ["relationship_read", "overall_dynamic", "turning_points", "fumbles", "felt_ignored", "advice"]
+};
+
+function extractJSON(text) {
+  if (!text) return null;
+  let cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start !== -1 && end !== -1 && end > start) {
+    let sub = cleaned.slice(start, end + 1);
+    try { return JSON.parse(sub); } catch {}
+    sub = sub.replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(sub); } catch {}
+  }
+  return null;
+}
+
+function renderAIResult(parsed) {
+  const out = document.getElementById('aiOutput');
+  const cards = [];
+  const r = parsed.relationship_read || {};
+
+  const tensionLevel = (r.romantic_tension_level || 'None').trim();
+  const tensionEmoji = /strong/i.test(tensionLevel) ? '💘' : /possible|maybe|some/i.test(tensionLevel) ? '👀' : '🤝';
+
+  cards.push(`<div class="ai-hero"><div class="ai-badge-row"><span class="ai-badge">${tensionEmoji} ${esc(r.dynamic_label || 'Chat Dynamic')}</span><span class="ai-badge">Tension: ${esc(tensionLevel)}</span></div><div class="ai-hero-title">${esc(r.dynamic_label || 'Relationship Read')}</div><p class="ai-hero-body">${esc(r.dynamic_explanation || '')}</p><div class="ai-hero-box"><div class="k">Possible identities</div><div class="v">${esc(r.gender_peer_read || 'Not enough signal')}</div><div class="sub">${esc(r.gender_peer_signals || '')}</div></div><div class="ai-hero-box"><div class="k">Hidden feelings / tension (${esc(tensionLevel)})</div><div class="sub">${esc(r.romantic_tension_evidence || 'No clear romantic subtext detected.')}</div></div></div>`);
+
+  if (parsed.overall_dynamic) {
+    cards.push(`<div class="card c-sky"><div class="ai-card-head"><span>📝</span><span>Overall dynamic</span></div><div class="ai-item-body">${esc(parsed.overall_dynamic)}</div></div>`);
+  }
+
+  if (Array.isArray(parsed.turning_points) && parsed.turning_points.length) {
+    const items = parsed.turning_points.map(tp => `<div class="ai-item"><div class="ai-item-title">${esc(tp.date || '')} ${tp.who ? `· ${esc(tp.who)}` : ''}</div><div class="ai-item-body">${esc(tp.what_happened || '')}</div></div>`).join('');
+    cards.push(`<div class="card c-cream"><div class="ai-card-head"><span>⏱️</span><span>Turning points</span></div>${items}</div>`);
+  }
+
+  if (Array.isArray(parsed.fumbles) && parsed.fumbles.length) {
+    const items = parsed.fumbles.map(f => `<div class="ai-item"><div class="ai-item-title">${esc(f.sender || 'Someone')}</div>${f.quote ? `<div class="ai-quote">"${esc(f.quote)}"</div>` : ''}<div class="ai-item-body">${esc(f.why_it_missed || '')}</div></div>`).join('');
+    cards.push(`<div class="card c-rose"><div class="ai-card-head"><span>💔</span><span>Fumbled moments</span></div>${items}</div>`);
+  }
+
+  if (Array.isArray(parsed.felt_ignored) && parsed.felt_ignored.length) {
+    const items = parsed.felt_ignored.map(fi => `<div class="ai-item"><div class="ai-item-title">${esc(fi.sender || 'Someone')}</div><div class="ai-item-body">${esc(fi.evidence || '')}</div></div>`).join('');
+    cards.push(`<div class="card c-peach"><div class="ai-card-head"><span>👀</span><span>Signs someone felt ignored</span></div>${items}</div>`);
+  }
+
+  if (parsed.advice) {
+    cards.push(`<div class="card c-mint"><div class="ai-card-head"><span>✨</span><span>What to do next</span></div><div class="ai-item-body">${esc(parsed.advice)}</div></div>`);
+  }
+
+  out.innerHTML = cards.join('');
+}
+
+function renderMarkdown(text) {
+  let s = esc(text.trim());
+  s = s.replace(/```([\s\S]*?)```/g, (_, code) => `<code style="display:block;padding:8px;margin:6px 0;white-space:pre-wrap">${code}</code>`);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+  const lines = s.split('\n');
+  let html = '', inList = false;
+  for (const line of lines) {
+    const m = line.match(/^\s*[-*]\s+(.*)$/);
+    if (m) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${m[1]}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      if (line.trim()) html += `<p>${line}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html || `<p>${s}</p>`;
+}
+
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
+async function callGemini(key, body) {
+  let lastError;
+  for (const model of GEMINI_MODELS) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    lastError = new Error(data.error?.message || `HTTP ${res.status}`);
+    if (res.status !== 404 && res.status !== 429) break;
+  }
+  throw lastError;
+}
+
+document.getElementById('aiBtn').addEventListener('click', async () => {
+  const key = document.getElementById('apiKey').value.trim();
+  const out = document.getElementById('aiOutput');
+  if (!key) { out.innerHTML = `<div class="ai-error">Please paste a Gemini API key first.</div>`; return; }
+  if (!window.__lastChat) { out.innerHTML = `<div class="ai-error">Upload a chat first.</div>`; return; }
+
+  out.innerHTML = `<div class="card c-gold"><div class="ai-loading">Reading between the lines…</div></div>`;
+
+  const btn = document.getElementById('aiBtn');
+  btn.disabled = true;
+  const ctx = buildAIContext(window.__lastChat.stats);
+  window.__aiContext = ctx;
+
+  const prompt = `${SYSTEM_RULES}
+
+Analyse this WhatsApp chat carefully and fill the structured JSON fields:
+- relationship_read: Who are they to each other, likely gender/age/peer vibe (naturally phrased, no meta talk), and whether there is hidden romantic tension.
+- overall_dynamic: 2-3 sentence high-level summary.
+- turning_points: Key dates/moments that shifted the chat.
+- fumbles: Moments where someone missed a hint, fumbled a good chance, or replied poorly.
+- felt_ignored: Evidence someone felt brushed off or ignored.
+- advice: Short, practical takeaway.
+
+Chat data:
+${JSON.stringify(ctx)}`;
+
+  try {
+    const text = await callGemini(key, {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.7,
+        responseMimeType: "application/json",
+        responseSchema: GEMINI_SCHEMA
+      }
+    });
+
+    const parsed = extractJSON(text);
+    if (parsed) {
+      renderAIResult(parsed);
+      window.__aiSummary = parsed;
+    } else {
+      out.innerHTML = `<div class="ai-error">Could not parse AI response. Try running again.</div>`;
+      return;
+    }
+    document.getElementById('askSection').classList.remove('hidden');
+  } catch (e) {
+    out.innerHTML = `<div class="ai-error">Request failed: ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function askAI(question) {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { alert('Paste your Gemini key first.'); return; }
+  if (!window.__aiContext) { alert('Run AI Deep Read first.'); return; }
+
+  const list = document.getElementById('qaList');
+  const empty = document.getElementById('qaEmpty');
+  if (empty) empty.remove();
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'qa-user';
+  userDiv.textContent = question;
+  list.appendChild(userDiv);
+
+  const aiDiv = document.createElement('div');
+  aiDiv.className = 'qa-ai';
+  aiDiv.innerHTML = '<div class="typing" role="status" aria-label="Thinking"><b></b><b></b><b></b></div>';
+  list.appendChild(aiDiv);
+  list.scrollTop = list.scrollHeight;
+
+  const prompt = `${SYSTEM_RULES}
+
+Previous summary of this chat: ${JSON.stringify(window.__aiSummary || {})}
+Raw compressed chat context: ${JSON.stringify(window.__aiContext)}
+
+User question: "${question}"
+
+Answer conversationally in 3-6 sentences. Use short paragraphs or bullets where helpful.`;
+
+  try {
+    const text = await callGemini(key, {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.8 }
+    });
+    aiDiv.innerHTML = renderMarkdown(text);
+    list.scrollTop = list.scrollHeight;
+  } catch (e) {
+    aiDiv.textContent = 'Failed: ' + e.message;
+  }
+}
+
+document.getElementById('askBtn').addEventListener('click', () => {
+  const inp = document.getElementById('askInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  askAI(q);
+});
+document.getElementById('askInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('askBtn').click();
+});
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => askAI(chip.dataset.q));
+});
+
+const dropZone=document.getElementById('dropZone'), fileInput=document.getElementById('fileInput');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('dragover');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0]);e.target.value='';});
+
+function handleFile(file) {
+  const reader=new FileReader();
+  const label=document.getElementById('fileName');
+  label.textContent='Reading '+file.name+'…';
+  reader.onload=()=>{
+    try {
+      const messages=parseChat(reader.result);
+      if(!messages.some(m=>m.type==='msg')){
+        label.textContent='';
+        alert('Could not parse messages. Is this a WhatsApp .txt export?');
+        return;
+      }
+      const stats=computeStats(messages);
+      render(messages, stats);
+      label.textContent=file.name+' · '+stats.totalMsgs+' messages';
+      document.getElementById('nav').scrollIntoView({block:'start'});
+    } catch(err){
+      label.textContent='';
+      alert('Error: '+err.message);
+    }
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+/* ---------- lightweight reveal & nav ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const revealer = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  revealer.unobserve(e.target);
+}), { threshold: 0.1 });
+
+function animateResults() {
+  document.querySelectorAll('#results .card, #results .longest-card, #results .timeline-card').forEach(el => {
+    if (el.closest('#aiOutput')) return;
+    el.classList.remove('in');
+    el.classList.add('reveal');
+    revealer.observe(el);
+  });
+  requestAnimationFrame(updateNav);
+}
+
+const navLinks = [...document.querySelectorAll('.nav a')];
+let activeLink = null;
+function updateNav() {
+  let current = navLinks[0];
+  for (const a of navLinks) {
+    const target = document.querySelector(a.hash);
+    if (target && target.getBoundingClientRect().top < innerHeight * 0.4) current = a;
+  }
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = navLinks[navLinks.length-1];
+  if (current !== activeLink) {
+    navLinks.forEach(a => a.classList.toggle('active', a === current));
+    activeLink = current;
+  }
+}
+addEventListener('scroll', updateNav, { passive: true });
+addEventListener('resize', updateNav);
+</script>
+</body>
+</html>
